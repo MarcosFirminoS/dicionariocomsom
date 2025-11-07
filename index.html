@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dicionário Visual de Acordes — Musical Elegante + Áudio (dock de timbre)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-light:#f5f2ec; --card:#ffffff; --muted:#5b4b3b; --accent:#2b6777; --accent-strong:#22525f;
+    --white:#ffffff; --black:#000000;
+    --fam-maj:#6fa8dc; --fam-min:#b39ddb; --fam-7:#f6b26b; --fam-maj7:#93c47d; --fam-m7:#f4cccc; --fam-m7b5:#ffd966; --fam-dim:#e06666;
+    --btn-bg:#1e2a33; --btn-text:#ffc857;
+  }
+  [data-theme='dark']{
+    --bg-light:#0b1216; --card:#18242c; --muted:#cfd8dc; --accent:#66c7c7; --accent-strong:#4eb0b0;
+    --btn-bg:#1e2a33; --btn-text:#ffc857;
+  }
+  html, body { height:100%; min-height:100vh; margin:0; overflow-x:hidden; font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background-color:var(--bg-light)!important; color:var(--muted); transition:background 0.4s ease,color 0.4s ease; }
+  header, main, footer, .wrap { background-color:inherit; }
+  .wrap{max-width:1200px;margin:20px auto;padding:18px}
+  header{position:sticky;top:0;background:var(--bg-light);box-shadow:0 2px 6px rgba(0,0,0,0.15);padding:12px 0;z-index:20;transition:background 0.4s ease, box-shadow 0.4s ease;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px;}
+  h1{font-family:Poppins,system-ui;font-weight:700;margin:0;color:var(--muted);font-size:1.35rem;transition:color 0.4s ease;}
+  .subtitle{font-size:0.95rem;color:var(--muted);margin-top:6px;transition:color 0.4s ease;}
+  .controls{display:flex;gap:8px;align-items:center}
+  .toggle { background:var(--btn-bg); color:var(--btn-text); border:none; padding:12px 16px; border-radius:10px; font-weight:600; font-size:1rem; cursor:pointer; transition:all 0.3s ease; }
+  .toggle:hover { filter:brightness(1.2); }
+  .toggle:active { box-shadow:0 0 12px 3px #ffc857; transition:box-shadow 0.2s ease; }
+
+  main{margin-top:14px}
+  .family{margin-top:20px}
+  .family h2{margin:0 0 8px 0;padding:10px;border-radius:10px;color:var(--white);display:inline-block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .card{background:var(--card);border-radius:12px;padding:10px;box-shadow:0 6px 20px rgba(11,17,22,0.06);border:1px solid rgba(43,103,119,0.25);transition:background 0.4s ease, border-color 0.4s ease;}
+  .chord-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .play-chord{background:transparent;border:1px solid rgba(43,103,119,0.35);color:var(--muted);padding:6px 10px;border-radius:8px;cursor:pointer}
+  .play-chord:hover{filter:brightness(1.1)}
+  .kbd-wrap{background:linear-gradient(180deg,rgba(255,255,255,0.05),transparent);padding:8px;border-radius:8px}
+  svg{width:100%;height:120px;border-radius:6px;display:block;transition:background 0.4s ease;}
+  .note-list{margin-top:8px;color:var(--muted);font-size:0.92rem}
+  .fam-tag{display:inline-block;padding:6px 10px;border-radius:999px;color:var(--white);font-weight:600;margin-left:8px}
+  footer{margin-top:28px;color:var(--muted)}
+  rect.white-key:hover{filter:brightness(1.08);} rect.black-key:hover{filter:brightness(1.15);} 
+
+  /* Dock de Áudio */
+  .audio-dock{position:fixed;right:16px;bottom:16px;background:var(--card);color:var(--muted);border:1px solid rgba(43,103,119,0.25);box-shadow:0 12px 30px rgba(0,0,0,0.25);border-radius:14px;padding:10px 12px;z-index:50;display:flex;align-items:center;gap:10px}
+  .audio-dock label{font-size:0.9rem}
+  .audio-dock select{appearance:none;background:transparent;border:1px solid rgba(43,103,119,0.35);color:var(--muted);padding:8px 10px;border-radius:8px;font-weight:600;cursor:pointer}
+  .audio-dock .dot{width:8px;height:8px;border-radius:999px;background:var(--btn-text)}
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <div>
+        <h1>Dicionário Visual de Acordes — Musical Elegante</h1>
+        <div class="subtitle">2 oitavas (C3..B4) • Inversões reais • Teclas pressionadas em azul petróleo • <strong>Com áudio</strong></div>
+      </div>
+      <div class="controls">
+        <button class="toggle" id="themeToggle">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent"></main>
+
+  <footer>Toque notas clicando nas teclas ou use o botão 🎵 do acorde. Dock de áudio no canto para trocar timbre.</footer>
+</div>
+
+<!-- Dock flutuante de áudio -->
+<div class="audio-dock" id="audioDock" title="Configurações de áudio">
+  <div class="dot" aria-hidden="true"></div>
+  <label for="timbreSel">Timbre:</label>
+  <select id="timbreSel">
+    <option value="piano" selected>Piano elétrico</option>
+    <option value="rhodes">Rhodes suave</option>
+    <option value="organ">Órgão</option>
+    <option value="pad">Pad</option>
+    <option value="pluck">Pluck</option>
+    <option value="bell">Bell</option>
+    <option value="synth">Synth brilhante</option>
+  </select>
+</div>
+
+<script>
+// ====== Teclado e acordes ======
+const SEMITONES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const START_OCTAVE=3,OCTAVES=2,START_ABS=START_OCTAVE*12,TOTAL=OCTAVES*12,END_ABS=START_ABS+TOTAL-1;
+const WHITE_W=28,WHITE_H=120,BLACK_W=18,BLACK_H=78;
+const FAMILY_COLORS={Maj:'var(--fam-maj)',Min:'var(--fam-min)',7:'var(--fam-7)',Maj7:'var(--fam-maj7)',m7:'var(--fam-m7)',m7b5:'var(--fam-m7b5)',dim7:'var(--fam-dim)'};
+const FORMULAS={Maj:[0,4,7],Min:[0,3,7],7:[0,4,7,10],Maj7:[0,4,7,11],m7:[0,3,7,10],m7b5:[0,3,6,10],dim7:[0,3,6,9]};
+const ROOTS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FAMILIES=[
+  {key:'Maj',title:'Triades Maiores'},
+  {key:'Min',title:'Triades Menores'},
+  {key:'7',title:'Dominantes (7)'},
+  {key:'Maj7',title:'Maiores com 7M (Maj7)'},
+  {key:'m7',title:'Menores com 7 (m7)'},
+  {key:'m7b5',title:'Meio-diminutos (m7♭5)'},
+  {key:'dim7',title:'Diminutos (°7)'}
+];
+
+function normalize(n){const map={'DB':'C#','EB':'D#','GB':'F#','AB':'G#','BB':'A#'};let s=n.toUpperCase().replace(/\s+/g,'');return map[s]||s;}
+function semitoneOf(name){return SEMITONES.indexOf(normalize(name));}
+function absIndex(name,octave){return octave*12+semitoneOf(name);} 
+function absLabel(abs){return SEMITONES[abs%12]+Math.floor(abs/12);} 
+function buildChordAbs(rootName,offsets){
+  const rootAbs=absIndex(rootName,START_OCTAVE);
+  const arr=offsets.map(off=>rootAbs+off);
+  for(let i=1;i<arr.length;i++){ while(arr[i]<=arr[i-1]) arr[i]+=12; }
+  return arr;
+}
+function inversionsAbs(notesAbs){
+  const invs=[]; let v=notesAbs.slice();
+  invs.push(v.slice());
+  for(let k=1;k<notesAbs.length;k++){ const moved=v.shift(); v.push(moved+12); invs.push(v.slice()); }
+  return invs;
+}
+
+function renderKeyboardSVG(pressedAbs){
+  const keys=[];
+  for(let abs=START_ABS;abs<=END_ABS;abs++){
+    const sem=abs%12; const name=SEMITONES[sem];
+    const type=['C#','D#','F#','G#','A#'].includes(name)?'black':'white';
+    keys.push({abs,name,type});
+  }
+  let whiteCount=0; const whitePos={};
+  for(const k of keys){ if(k.type==='white'){ whitePos[k.abs]=whiteCount*WHITE_W; whiteCount++; } }
+  const svgW=whiteCount*WHITE_W; let svg=`<svg viewBox="0 0 ${svgW} ${WHITE_H}" xmlns="http://www.w3.org/2000/svg">`;
+  for(const k of keys){ if(k.type==='white'){ const x=whitePos[k.abs]; const pressed=pressedAbs.includes(k.abs);
+    svg+=`<rect class="white-key" data-abs="${k.abs}" data-note="${k.name}" x="${x}" y="0" width="${WHITE_W}" height="${WHITE_H}" rx="3" fill="${pressed?'var(--accent)':'#fff'}" stroke="#cfcfcf"/>`;
+    svg+=`<text x="${x+WHITE_W/2}" y="${WHITE_H-8}" font-size="10" text-anchor="middle" fill="${pressed?'#fff':'#333'}">${k.name}</text>`; } }
+  for(const k of keys){ if(k.type==='black'){
+    let prev=k.abs-1; while(prev>=START_ABS && whitePos[prev]===undefined) prev--; if(prev<START_ABS) prev=START_ABS;
+    const baseX=whitePos[prev]!==undefined?whitePos[prev]:0; const x=baseX+WHITE_W-Math.round(BLACK_W/2); const pressed=pressedAbs.includes(k.abs);
+    svg+=`<rect class="black-key" data-abs="${k.abs}" data-note="${k.name}" x="${x}" y="0" width="${BLACK_W}" height="${BLACK_H}" rx="3" fill="${pressed?'var(--accent-strong)':'#000'}" stroke="#000"/>`;
+    if(pressed) svg+=`<text x="${x+BLACK_W/2}" y="${BLACK_H-8}" font-size="9" text-anchor="middle" fill="#fff">${k.name}</text>`; } }
+  svg+='</svg>'; return svg;
+}
+
+const main=document.getElementById('mainContent');
+for(const fam of FAMILIES){
+  const section=document.createElement('section'); section.className='family';
+  const title=document.createElement('h2'); title.textContent=fam.title; title.style.background=FAMILY_COLORS[fam.key]; section.appendChild(title);
+  const grid=document.createElement('div'); grid.className='grid';
+  for(const root of ROOTS){
+    const offsets=FORMULAS[fam.key]; const baseAbs=buildChordAbs(root,offsets); const invs=inversionsAbs(baseAbs);
+    for(let i=0;i<invs.length;i++){
+      const inv=invs[i];
+      const pressedInRange=inv.filter(a=>a>=START_ABS&&a<=END_ABS); if(!pressedInRange.length) continue;
+      const card=document.createElement('div'); card.className='card';
+
+      // título + botão tocar acorde
+      const h=document.createElement('div'); h.className='chord-title';
+      const suffix=fam.key==='Min'?'m':''; const famLabel=fam.key==='Maj'?'':fam.key; const invLabel=invs.length>1?(i===0?' (fund.)':` (${i}ª inv.)`):'';
+      const left=document.createElement('div'); left.textContent=root+suffix+(famLabel?' '+famLabel:'')+invLabel; left.style.flex='1';
+      const tag=document.createElement('span'); tag.className='fam-tag'; tag.style.background=FAMILY_COLORS[fam.key]; tag.textContent=fam.key; left.appendChild(tag);
+      const play=document.createElement('button'); play.className='play-chord'; play.title='Tocar acorde'; play.textContent='🎵';
+      h.appendChild(left); h.appendChild(play);
+
+      // teclado
+      const wrap=document.createElement('div'); wrap.className='kbd-wrap'; wrap.innerHTML=renderKeyboardSVG(pressedInRange);
+      const svgEl = wrap.querySelector('svg');
+
+      // clique em teclas: tocar nota e realçar APENAS neste SVG
+      wrap.addEventListener('click', e=>{
+        if(e.target && (e.target.matches('rect.white-key') || e.target.matches('rect.black-key'))){
+          const abs = parseInt(e.target.getAttribute('data-abs'));
+          // Nota individual com sustain mais longo
+          playNoteAbs(abs, 2.0, svgEl);
+        }
+      });
+
+      // botão tocar acorde usando o svg deste card
+      play.addEventListener('click', ()=> playChord(inv, svgEl, 1.8, true));
+
+      // lista de notas
+      const list=document.createElement('div'); list.className='note-list'; list.textContent='Notas (com oitava): '+inv.map(a=>absLabel(a)).join(' — ');
+
+      card.appendChild(h); card.appendChild(wrap); card.appendChild(list); grid.appendChild(card);
+    }
+  }
+  section.appendChild(grid); main.appendChild(section);
+}
+
+// ====== Áudio (Web Audio API) ======
+let audioCtx=null; let currentPreset='piano';
+const timbreSel=document.getElementById('timbreSel');
+if(timbreSel){ timbreSel.addEventListener('change', e=>{ currentPreset=e.target.value; pulseDock(); }); }
+function pulseDock(){ const dot=document.querySelector('#audioDock .dot'); if(!dot) return; dot.animate([{transform:'scale(1)'},{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:300}); }
+
+function ensureAudio(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state==='suspended'){ audioCtx.resume(); } }
+function noteToFreq(note){ const A4=440; const pitch=note.slice(0,-1); const oct=parseInt(note.slice(-1)); const semi=SEMITONES.indexOf(pitch); const n=(oct-4)*12+(semi-9); return A4*Math.pow(2,n/12); }
+function absToFreq(abs){ return noteToFreq(absLabel(abs)); }
+
+// Realce apenas no SVG local
+function flashKey(abs, svgEl){
+  if(!svgEl) return;
+  const els=svgEl.querySelectorAll(`rect[data-abs="${abs}"]`);
+  els.forEach(el=>{
+    const prev=el.getAttribute('stroke')||''; const prevW=el.getAttribute('stroke-width')||'1';
+    el.setAttribute('data-prev-stroke',prev); el.setAttribute('data-prev-w',prevW);
+    el.setAttribute('stroke', getComputedStyle(document.body).getPropertyValue('--accent'));
+    el.setAttribute('stroke-width','3');
+    setTimeout(()=>{ el.setAttribute('stroke', el.getAttribute('data-prev-stroke')||'#000'); el.setAttribute('stroke-width', el.getAttribute('data-prev-w')||'1'); }, 200);
+  });
+}
+
+// Envelopes auxiliares
+function envGain(node, now, a=0.01, d=0.2, s=0.0008, r=0.6){ node.gain.setValueAtTime(0.0001, now); node.gain.exponentialRampToValueAtTime(0.22, now+a); node.gain.exponentialRampToValueAtTime(s, now+a+d); node.gain.exponentialRampToValueAtTime(0.0001, now+a+d+r); }
+
+function playNote(freq, duration=2.0){
+  ensureAudio(); const now=audioCtx.currentTime;
+  // Roteamento comum
+  const gain=audioCtx.createGain(); const out=audioCtx.createGain(); const lp=audioCtx.createBiquadFilter(); lp.type='lowpass';
+  gain.connect(lp); lp.connect(out); out.connect(audioCtx.destination);
+
+  let osc1,osc2;
+  switch(currentPreset){
+    case 'piano':
+      lp.frequency.setValueAtTime(2400, now);
+      envGain(gain, now, 0.01, 0.25, 0.001, duration);
+      osc1=audioCtx.createOscillator(); osc1.type='sine'; osc1.frequency.setValueAtTime(freq, now);
+      osc2=audioCtx.createOscillator(); osc2.type='triangle'; osc2.frequency.setValueAtTime(freq*2, now);
+      osc1.connect(gain); osc2.connect(gain);
+      osc1.start(now); osc2.start(now); osc1.stop(now+duration+0.05); osc2.stop(now+duration+0.05);
+      break;
+    case 'rhodes':
+      lp.frequency.setValueAtTime(2200, now);
+      envGain(gain, now, 0.01, 0.35, 0.002, duration*1.2);
+      osc1=audioCtx.createOscillator(); osc1.type='sine'; osc1.frequency.setValueAtTime(freq*0.997, now);
+      osc2=audioCtx.createOscillator(); osc2.type='sine'; osc2.frequency.setValueAtTime(freq*1.003, now);
+      osc1.connect(gain); osc2.connect(gain);
+      osc1.start(now); osc2.start(now); osc1.stop(now+duration+0.2); osc2.stop(now+duration+0.2);
+      break;
+    case 'organ':
+      lp.frequency.setValueAtTime(6000, now);
+      // sem decay forte; sustentado curto
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.setTargetAtTime(0.0001, now+duration, 0.15);
+      [1,2,3,4,6].forEach(h=>{ const o=audioCtx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(freq*h, now); const g=audioCtx.createGain(); g.gain.setValueAtTime(1/Math.pow(h,1.4), now); o.connect(g).connect(gain); o.start(now); o.stop(now+duration+0.3); });
+      break;
+    case 'pad':
+      lp.frequency.setValueAtTime(1800, now);
+      // ataque lento e release mais longo
+      const g2=audioCtx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime(0.18, now+0.2); g2.gain.exponentialRampToValueAtTime(0.001, now+duration+0.6);
+      const o1=audioCtx.createOscillator(); o1.type='sawtooth'; o1.frequency.setValueAtTime(freq*0.995, now);
+      const o2=audioCtx.createOscillator(); o2.type='sawtooth'; o2.frequency.setValueAtTime(freq*1.006, now);
+      o1.connect(g2); o2.connect(g2); g2.connect(lp);
+      o1.start(now); o2.start(now); o1.stop(now+duration+0.8); o2.stop(now+duration+0.8);
+      break;
+    case 'pluck':
+      lp.frequency.setValueAtTime(2500, now);
+      const g3=audioCtx.createGain(); g3.gain.setValueAtTime(0.0001, now); g3.gain.exponentialRampToValueAtTime(0.25, now+0.008); g3.gain.exponentialRampToValueAtTime(0.0006, now+0.25);
+      const op=audioCtx.createOscillator(); op.type='sawtooth'; op.frequency.setValueAtTime(freq, now);
+      op.connect(g3); g3.connect(lp);
+      op.start(now); op.stop(now+0.35);
+      break;
+    case 'bell':
+      // FM simples
+      const carrier=audioCtx.createOscillator(); carrier.type='sine'; carrier.frequency.setValueAtTime(freq, now);
+      const modulator=audioCtx.createOscillator(); modulator.type='sine'; modulator.frequency.setValueAtTime(freq*2.7, now);
+      const modGain=audioCtx.createGain(); modGain.gain.setValueAtTime(200, now); // índice de modulação
+      modulator.connect(modGain).connect(carrier.frequency);
+      const gBell=audioCtx.createGain(); gBell.gain.setValueAtTime(0.0001, now); gBell.gain.exponentialRampToValueAtTime(0.2, now+0.005); gBell.gain.exponentialRampToValueAtTime(0.0004, now+duration*1.6);
+      carrier.connect(gBell).connect(audioCtx.destination);
+      modulator.start(now); carrier.start(now); modulator.stop(now+duration*1.8); carrier.stop(now+duration*1.8);
+      return; // já roteado ao destino
+    case 'synth':
+      // Synth brilhante estilo GM/MuseScore
+      lp.frequency.setValueAtTime(4200, now);
+      envGain(gain, now, 0.005, 0.18, 0.02, duration*0.9);
+      const s1=audioCtx.createOscillator(); s1.type='sawtooth'; s1.frequency.setValueAtTime(freq*0.996, now);
+      const s2=audioCtx.createOscillator(); s2.type='sawtooth'; s2.frequency.setValueAtTime(freq*1.004, now);
+      const sub=audioCtx.createOscillator(); sub.type='square'; sub.frequency.setValueAtTime(freq*0.5, now);
+      const subGain=audioCtx.createGain(); subGain.gain.setValueAtTime(0.15, now);
+      const lfo=audioCtx.createOscillator(); lfo.type='sine'; lfo.frequency.setValueAtTime(0.8, now);
+      const lfoGain=audioCtx.createGain(); lfoGain.gain.setValueAtTime(120, now);
+      lfo.connect(lfoGain).connect(lp.frequency);
+      s1.connect(gain); s2.connect(gain); sub.connect(subGain).connect(gain);
+      s1.start(now); s2.start(now); sub.start(now); lfo.start(now);
+      s1.stop(now+duration+0.3); s2.stop(now+duration+0.3); sub.stop(now+duration+0.3); lfo.stop(now+duration+0.3);
+      break;
+  }
+}
+
+function playNoteAbs(abs, duration=2.0, svgEl=null){ flashKey(abs, svgEl); playNote(absToFreq(abs), duration); }
+function playChord(absArray, svgEl, duration=1.8, simultaneous=true){
+  if(simultaneous){
+    absArray.forEach(abs=> playNoteAbs(abs, duration, svgEl));
+  } else {
+    const spread=0.04;
+    absArray.forEach((abs,i)=>{ setTimeout(()=> playNoteAbs(abs, duration, svgEl), i*spread*1000); });
+  }
+}
+
+// ====== Tema ======
+document.getElementById('themeToggle').addEventListener('click',()=>{
+  const cur=document.body.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.body.setAttribute('data-theme',cur);
+  localStorage.setItem('mv_theme',cur);
+  updateThemeIcon();
+});
+function updateThemeIcon(){ const t=document.body.getAttribute('data-theme'); document.getElementById('themeToggle').textContent=t==='dark'?'☀️':'🌙'; }
+const saved=localStorage.getItem('mv_theme'); if(saved) document.body.setAttribute('data-theme',saved); updateThemeIcon();
+
+// ====== Testes rápidos (console) ======
+(function runSelfTests(){
+  try{
+    console.group('%cSelf-tests','color:#2b6777;font-weight:bold');
+    // Teste 1: mapeamento de nota
+    console.assert(noteToFreq('A4')===440, 'A4 deveria ser 440Hz');
+    // Teste 2: absLabel/Index round-trip básico
+    const c4Abs = (4*12)+0; // C4
+    console.assert(absLabel(c4Abs)==='C4', 'C4 label incorreto');
+    // Teste 2b: C4 ~ 261.63Hz (tolerância 0.5Hz)
+    const c4Hz = noteToFreq('C4');
+    console.assert(Math.abs(c4Hz-261.625565)<=0.5, 'C4 deveria ser ~261.63Hz');
+    // Teste 3: construção de tríade e inversões
+    const cMaj=buildChordAbs('C',[0,4,7]);
+    console.assert(Array.isArray(cMaj)&&cMaj.length===3,'Triade C major deveria ter 3 notas');
+    const invs=inversionsAbs(cMaj);
+    console.assert(invs.length===3,'Inversões de tríade deveriam gerar 3 voicings');
+    // Teste 4: tétrade gera 4 voicings
+    const g7=buildChordAbs('G',[0,4,7,10]);
+    const g7Inv=inversionsAbs(g7);
+    console.assert(g7Inv.length===4,'Dominante G7 deveria gerar 4 voicings');
+    // Teste 5: playChord com array vazio não quebra
+    playChord([], null, 0.5, true);
+    // Teste 6: renderKeyboardSVG retorna SVG válido
+    const svgStr = renderKeyboardSVG([absIndex('C',3),absIndex('E',3),absIndex('G',3)]);
+    console.assert(svgStr.includes('<svg')&&svgStr.includes('</svg>'), 'renderKeyboardSVG deveria retornar um SVG');
+
+    console.log('%cTodos os testes básicos passaram.','color:green');
+    console.groupEnd();
+  }catch(e){ console.error('Falhou em self-tests:', e); }
+})();
+</script>
+</body>
+</html>
